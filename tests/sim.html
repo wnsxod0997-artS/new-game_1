@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>sim</title></head>
+<body>
+<!-- 헤드리스 시뮬레이션 테스트: 게임 로직을 빠르게 돌려 오류/진행을 확인 -->
+<iframe id="f" src="../index.html" width="1280" height="720"></iframe>
+<pre id="out">running</pre>
+<script>
+const out = document.getElementById('out');
+const f = document.getElementById('f');
+f.onload = () => {
+  const w = f.contentWindow;
+  const errors = [];
+  w.addEventListener('error', e => errors.push(e.message));
+  try {
+    const ev = w.eval;
+    ev('save.up.rev=1; startGame()');
+    const log = [];
+    let frames = 0;
+    for (let s = 0; s < 4; s++) {           // 스테이지 3개 + 여유
+      for (let i = 0; i < 60 * 900 && frames < 60 * 2400; i++) {
+        frames++;
+        ev(`(() => {
+          const a = G.total * 0.7; keys.KeyD = Math.cos(a) > 0; keys.KeyA = Math.cos(a) < 0; keys.KeyS = Math.sin(a) > 0; keys.KeyW = Math.sin(a) < 0;
+          if (state === 'levelup') pickOption(currentOptions.slice().sort((a,b)=>((b.type==="w")*2+(b.lv>0))-((a.type==="w")*2+(a.lv>0)))[0]);
+          if (state === 'play') { G.p.hp = Math.max(G.p.hp, G.p.maxHp * 0.6); update(1/60); }
+        })()`);
+        if (frames % 30 === 0) ev('render()');
+        const st = ev('state');
+        if (st === 'clear') { log.push(ev('`clear stage ${G.stage+1} at total ${G.total.toFixed(1)}s lv ${G.level} kills ${G.kills}`')); ev('nextStage()'); break; }
+        if (st === 'result') break;
+      }
+      if (ev('state') === 'result') break;
+    }
+    log.push(ev('JSON.stringify({state, stage:G&&G.stage, t:G&&G.t, lv:G&&G.level, kills:G&&G.kills, bossHp:G&&G.boss&&[G.boss.hp|0,G.boss.maxHp|0], enemies:G&&G.enemies.length, weapons:G&&G.p.weapons, passives:G&&G.p.passives, title:document.getElementById("result-title").textContent, coins:save.coins})'));
+    out.textContent = 'DONE\n' + log.join('\n') + '\nERRORS: ' + JSON.stringify(errors);
+  } catch (e) {
+    out.textContent = 'EXCEPTION ' + e.message + '\n' + e.stack + '\nERRORS: ' + JSON.stringify(errors);
+  }
+};
+</script>
+</body></html>

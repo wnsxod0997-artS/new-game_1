@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>방과후 서바이벌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="ui">
+  <!-- 타이틀 -->
+  <section id="scr-title" class="screen">
+    <div class="panel title-panel">
+      <div class="logo">방과후<br><span>서바이벌</span></div>
+      <p class="sub">학교 → 운동장 → 옥상, 각 스테이지 10분을 버티면 보스가 나타난다!</p>
+      <div class="stats-line">보유 코인 <b id="title-coins">0</b> · 최고 기록 <b id="title-best">-</b></div>
+      <div class="btns">
+        <button id="btn-start" class="primary">게임 시작</button>
+        <button id="btn-shop">영구 강화</button>
+        <button id="btn-help">조작법</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 상점 -->
+  <section id="scr-shop" class="screen hidden">
+    <div class="panel wide">
+      <h2>영구 강화 <small>코인 <b id="shop-coins">0</b></small></h2>
+      <div id="shop-list" class="shop-list"></div>
+      <div class="btns"><button id="btn-shop-back">돌아가기</button></div>
+    </div>
+  </section>
+
+  <!-- 도움말 -->
+  <section id="scr-help" class="screen hidden">
+    <div class="panel">
+      <h2>조작법</h2>
+      <ul class="help">
+        <li><b>이동</b> : WASD / 방향키 (모바일: 화면 드래그)</li>
+        <li><b>공격</b> : 자동!</li>
+        <li><b>일시정지</b> : ESC / P</li>
+        <li>적이 떨어뜨린 <b>경험치 구슬</b>을 모아 레벨업 → 스킬 3개 중 1개 선택</li>
+        <li><b>10분</b> 생존 시 보스 등장, 보스를 쓰러뜨리면 다음 스테이지</li>
+        <li>모은 <b>코인</b>으로 영구 강화를 구매하세요</li>
+      </ul>
+      <div class="btns"><button id="btn-help-back">돌아가기</button></div>
+    </div>
+  </section>
+
+  <!-- 레벨업 -->
+  <section id="scr-levelup" class="screen hidden dim">
+    <div class="levelup">
+      <h2>레벨 업! <small>스킬을 하나 고르세요 (1·2·3)</small></h2>
+      <div id="cards" class="cards"></div>
+    </div>
+  </section>
+
+  <!-- 일시정지 -->
+  <section id="scr-pause" class="screen hidden dim">
+    <div class="panel">
+      <h2>일시정지</h2>
+      <div id="pause-build" class="build"></div>
+      <div class="btns">
+        <button id="btn-resume" class="primary">계속하기</button>
+        <button id="btn-quit">포기하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 스테이지 클리어 -->
+  <section id="scr-clear" class="screen hidden dim">
+    <div class="panel">
+      <h2 id="clear-title">스테이지 클리어!</h2>
+      <p id="clear-text"></p>
+      <div class="btns"><button id="btn-next" class="primary">다음 스테이지로</button></div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="scr-result" class="screen hidden dim">
+    <div class="panel">
+      <h2 id="result-title">게임 오버</h2>
+      <table class="result" id="result-table"></table>
+      <div class="btns">
+        <button id="btn-retry" class="primary">다시 하기</button>
+        <button id="btn-result-shop">영구 강화</button>
+        <button id="btn-home">타이틀로</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
