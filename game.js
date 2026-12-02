@@ -85,7 +85,7 @@ const STAGES = [
   { name: '옥상', bg: 'bg3', enemies: ['pigeon', 'shadow'], hpMul: 3.2, floor: ['#8c8f96', '#82858c'], line: '#6d7077' },
 ];
 const ENEMY_TYPES = {
-  paper: { img: 'e_paper', emoji: '📄', hp: 12, spd: 55, dmg: 6, r: 15, xp: 1 },
+  paper: { img: 'e_paper', emoji: '📄', hp: 10, spd: 55, dmg: 6, r: 15, xp: 1 },
   ghost: { img: 'e_ghost', emoji: '👻', hp: 26, spd: 72, dmg: 9, r: 17, xp: 2 },
   ball: { img: 'e_ball', emoji: '⚽', hp: 22, spd: 100, dmg: 9, r: 15, xp: 2 },
   crow: { img: 'e_crow', emoji: '🐦', hp: 40, spd: 80, dmg: 12, r: 18, xp: 3 },
@@ -103,7 +103,7 @@ const WEAPONS = {
   eraser: {
     name: '지우개 탄', img: 'w_eraser', emoji: '🧽', max: 6,
     desc: ['가장 가까운 적에게 지우개를 던진다', '투사체 +1', '피해 +30%', '투사체 +1', '쿨다운 -25%', '투사체 +2, 관통 +1'],
-    cd: lv => (lv >= 5 ? 0.75 : 1.0),
+    cd: lv => (lv >= 5 ? 0.65 : 0.85),
     fire(lv) {
       const n = 1 + (lv >= 2) + (lv >= 4) + (lv >= 6 ? 2 : 0);
       const ts = nearestEnemies(n, 650);
@@ -231,7 +231,7 @@ function recalc() {
   p.goldMul = 1 + 0.15 * ml('gold');
   p.luck = 1 + 0.2 * pl('luck');
 }
-const xpNeed = lv => Math.floor(5 + lv * 10 + lv * lv * 1.4);
+const xpNeed = lv => Math.floor(4 + lv * 7 + lv * lv * 1.3);
 
 // ---------- 유틸 ----------
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -244,7 +244,10 @@ function nearestEnemies(n, maxD) {
     if (d < md2) arr.push([d, e]);
   }
   arr.sort((a, b) => a[0] - b[0]);
-  return arr.slice(0, n).map(a => a[1]);
+  const out = arr.slice(0, n).map(a => a[1]);
+  // 보스가 사거리 안이면 우선 조준
+  if (G.boss && !G.boss.dead && dist2(G.boss, p) < md2 && !out.includes(G.boss)) out[0] = G.boss;
+  return out;
 }
 function addBullet(kind, ang, spd, dmg, pierce, r, life) {
   const b = { kind, x: G.p.x, y: G.p.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, spd,
@@ -302,11 +305,11 @@ function updateSpawning(dt) {
   const st = STAGES[G.stage], t = G.t;
   if (!G.bossSpawned && t >= STAGE_TIME) spawnBoss();
   const prog = Math.min(1, t / STAGE_TIME);
-  const interval = Math.max(0.12, 1.0 - prog * 0.85) * (G.bossSpawned ? 4 : 1);
+  const interval = G.bossSpawned ? 1.2 : Math.max(0.12, 1.0 - prog * 0.85);
   G.spawnT -= dt;
   if (G.spawnT <= 0 && G.enemies.length < 380) {
     G.spawnT = interval;
-    const n = 1 + Math.floor(t / 80) + G.stage;
+    const n = G.bossSpawned ? 1 + G.stage : 1 + Math.floor(t / 80) + G.stage;
     for (let i = 0; i < n; i++) {
       const pB = Math.min(0.65, prog * 0.9);
       spawnEnemy(Math.random() < pB ? st.enemies[1] : st.enemies[0], spawnPos(rand(30, 120)));
@@ -468,7 +471,7 @@ function bookPositions() {
 function updateBullets(dt) {
   for (const b of G.bullets) {
     if (b.homing) {
-      if (!b.target || b.target.dead) b.target = nearestEnemiesFrom(b, 500);
+      if (!b.target || b.target.dead) b.target = (G.boss && dist2(G.boss, b) < 600 * 600) ? G.boss : nearestEnemiesFrom(b, 500);
       if (b.target) {
         const want = Math.atan2(b.target.y - b.y, b.target.x - b.x);
         let cur = Math.atan2(b.vy, b.vx), diff = want - cur;
@@ -853,20 +856,20 @@ function render() {
   }
   // 플레이어
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 20, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 30, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
   if (!(p.iframe > 0 && Math.floor(now * 20) % 2)) {
     const bounce = p.moving ? Math.abs(Math.sin(p.walk)) * -4 : 0;
-    drawSprite('player', '🧒', p.x, p.y + bounce, 52, p.flip);
+    drawSprite('player', '🧒', p.x, p.y + bounce, 66, p.flip);
   }
   // HP 바
-  ctx.fillStyle = '#0009'; ctx.fillRect(p.x - 22, p.y + 28, 44, 6);
-  ctx.fillStyle = p.hp / p.maxHp > 0.3 ? '#4ade80' : '#f43f5e'; ctx.fillRect(p.x - 22, p.y + 28, 44 * Math.max(0, p.hp / p.maxHp), 6);
+  ctx.fillStyle = '#0009'; ctx.fillRect(p.x - 22, p.y + 36, 44, 6);
+  ctx.fillStyle = p.hp / p.maxHp > 0.3 ? '#4ade80' : '#f43f5e'; ctx.fillRect(p.x - 22, p.y + 36, 44 * Math.max(0, p.hp / p.maxHp), 6);
   // 교과서
   for (const bk of bookPositions()) drawSprite('w_book', '📚', bk.x, bk.y, 30, false, bk.a + Math.PI / 2);
   // 투사체
   for (const b of G.bullets) {
     if (b.kind === 'eraser') drawSprite('w_eraser', '🧽', b.x, b.y, 22, false, b.rot);
-    else if (b.kind === 'pencil') drawSprite('w_pencil', '✏️', b.x, b.y, 30, false, b.rot + (IMG.w_pencil ? 0 : Math.PI / 4));
+    else if (b.kind === 'pencil') drawSprite('w_pencil', '✏️', b.x, b.y, 42, false, b.rot + (IMG.w_pencil ? 0 : Math.PI / 4));
     else drawSprite('w_plane', '🛩️', b.x, b.y, 28, false, b.rot + (IMG.w_plane ? 0 : Math.PI / 4));
   }
   for (const b of G.ebullets) {
@@ -912,8 +915,9 @@ function drawHUD() {
   ctx.strokeText(sl, W / 2, 72); ctx.fillStyle = '#fff'; ctx.fillText(sl, W / 2, 72);
   // 우측 정보
   ctx.textAlign = 'right'; ctx.font = '18px Jua, sans-serif';
-  const info = [`💀 ${G.kills}`, `🪙 ${G.coins}`];
+  const info = [`처치 ${G.kills}`, `${G.coins}`];
   info.forEach((s, i) => { ctx.strokeText(s, W - 12, 46 + i * 24); ctx.fillStyle = '#fff'; ctx.fillText(s, W - 12, 46 + i * 24); });
+  drawSprite('coin', '🪙', W - 24 - ctx.measureText(info[1]).width, 64, 18);
   // 좌측 무기/패시브 아이콘
   let x = 10;
   for (const k in p.weapons) {

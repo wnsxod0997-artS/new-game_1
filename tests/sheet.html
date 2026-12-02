@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#2a2a2a;font:12px sans-serif;color:#fff">
+<div id="g" style="display:flex;flex-wrap:wrap;gap:6px;padding:6px"></div>
+<script>
+const ks=['player','e_paper','e_ghost','e_ball','e_crow','e_pigeon','e_shadow','boss1','boss2','boss3','w_eraser','w_pencil','w_book','w_plane','gem','coin','bg1','bg2','bg3'];
+for(const k of ks){const d=document.createElement('div');d.style.cssText='width:150px;height:170px;background:'+(k.startsWith('bg')?'#000':'linear-gradient(45deg,#6fae4e 50%,#cdb68e 50%)')+';text-align:center';
+d.innerHTML=`<img src="../assets/${k}.png" style="max-width:140px;max-height:150px" onerror="this.replaceWith('missing')"><div>${k}</div>`;g.appendChild(d)}
+</script>

@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}iframe{border:0}</style>
+<iframe id="f" width="1280" height="720" scrolling="no"></iframe>
+<script>
+// 스크린샷용 장면 구성
+//   shot.html?stage=0&sec=120            해당 스테이지를 sec초 진행
+//   &build=1                              무기/패시브를 미리 강화
+//   &boss=1                               sec초 진행 후 보스 소환, 6초 더 진행
+//   &ui=title|levelup|shop|result         UI 화면
+const q = new URLSearchParams(location.search), stage = +(q.get('stage') || 0), sec = +(q.get('sec') || 120);
+const ui = q.get('ui');
+f.src = '../index.html';
+f.onload = () => {
+  const ev = f.contentWindow.eval;
+  if (ui === 'title') return;
+  if (ui === 'shop') { ev('save.coins=1840; save.up={hp:3,atk:2,spd:1,mag:2,gold:1}; openShop("title")'); return; }
+  ev('startGame()');
+  for (let s = 0; s < stage; s++) ev('nextStage()');
+  if (q.get('build')) ev(`G.p.weapons={eraser:5,book:4,bell:3,plane:4,pencil:3,aura:2}; G.p.passives={power:3,haste:2,area:2,magnet:2}; G.level=24; recalc(); G.p.hp=G.p.maxHp`);
+  const step = n => { for (let i = 0; i < n; i++) ev(`(()=>{const a=G.total*0.7;keys.KeyD=Math.cos(a)>0;keys.KeyA=Math.cos(a)<0;keys.KeyS=Math.sin(a)>0;keys.KeyW=Math.sin(a)<0;
+    if(state==='levelup')pickOption(currentOptions[0]); if(state==='play'){G.p.hp=G.p.maxHp;update(1/60);}})()`); };
+  step(sec * 60);
+  if (q.get('boss')) { ev('G.t=STAGE_TIME'); step(6 * 60); }
+  ev('for(const k in keys)keys[k]=false; G.p.iframe=0; G.banner=0; render()');
+  if (ui === 'levelup') ev('G.pendingLevels=1; openLevelUp()');
+  else if (ui === 'result') ev('endRun(false)');
+  else ev('state="shot"');
+};
+</script>

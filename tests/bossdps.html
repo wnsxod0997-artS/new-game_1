@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><iframe id="f" src="../index.html?fast" width="800" height="600"></iframe><pre id="out">running</pre>
+<script>
+f.onload=()=>{const ev=f.contentWindow.eval;const log=[];
+ev('startGame(); G.p.weapons={eraser:6,pencil:6,book:6,plane:6,bell:6,aura:6}; G.level=25; recalc()');
+for(let i=0;i<60*120;i++){ev(`(()=>{const a=G.total*0.7;keys.KeyD=Math.cos(a)>0;keys.KeyA=Math.cos(a)<0;keys.KeyS=Math.sin(a)>0;keys.KeyW=Math.sin(a)<0;
+ if(state==='levelup'){G.pendingLevels=0;state='play';hideAll();} if(state==='play'){G.p.hp=G.p.maxHp;update(1/60);}})()`);
+ if(i%300===0) log.push(ev('JSON.stringify({t:G.t|0,state,boss:G.boss&&[G.boss.hp|0, Math.hypot(G.boss.x-G.p.x,G.boss.y-G.p.y)|0, G.boss.ai], n:G.enemies.length})'));
+ if(ev('state')!=='play')break;}
+out.textContent=log.join('\n');};
+</script>
